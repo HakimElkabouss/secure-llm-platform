@@ -86,6 +86,10 @@ Ce qui reste possible même avec toutes les mesures, à accepter ou à traiter p
 - La limite de requêtes (M4) est gardée en mémoire dans la gateway. Elle est
   remise à zéro à chaque redémarrage, et ne fonctionne correctement qu'avec une
   seule copie de la gateway. → Amélioration prévue : un compteur partagé (Redis).
+- Le masquage des secrets (M5) repose sur des expressions régulières : il ne
+  reconnaît que les formats décrits (e-mail, téléphone français, clés AWS et
+  GitHub, clés privées, mots de passe annoncés par un mot-clé). Une donnée
+  écrite autrement peut passer. → Amélioration possible : Microsoft Presidio.
 
 ## 8. Références
 

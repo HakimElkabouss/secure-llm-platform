@@ -4,6 +4,7 @@ import os
 import threading
 import time
 from collections import defaultdict, deque
+from guardrails import redact
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -30,6 +31,8 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     answer: str
+    # M5 : combien de données sensibles ont été masquées, et où
+    redactions: dict[str, dict[str, int]]
 
 # --- Sécurité ---------------------------------------------------------------
 def verify_api_key(authorization: str | None = Header(default=None)) -> str:
@@ -69,16 +72,24 @@ def healthz():
 @app.post("/v1/chat", response_model=ChatResponse)
 def chat(req: ChatRequest, client_id: str = Depends(verify_api_key)):
     check_rate_limit(client_id)  # M4
+    # M5 : on masque les secrets AVANT que la question n'atteigne le modèle
+    question, found_in_question = redact(req.question)
+
     payload = {
         "model": MODEL,
-        "messages": [{"role": "user", "content": req.question}],
+        "messages": [{"role": "user", "content": question}],
         "stream": False,
     }
     try:
         r = httpx.post(f"{OLLAMA_URL}/api/chat", json=payload, timeout=120)
         r.raise_for_status()
     except httpx.HTTPError:
-        # On ne renvoie jamais le détail technique de l'erreur à l'utilisateur
         raise HTTPException(status_code=502, detail="LLM backend unavailable")
 
-    return ChatResponse(answer=r.json()["message"]["content"])
+    # M5 : on masque aussi la réponse (le modèle peut répéter ou inventer des données)
+    answer, found_in_answer = redact(r.json()["message"]["content"])
+
+    return ChatResponse(
+        answer=answer,
+        redactions={"question": found_in_question, "answer": found_in_answer},
+    )
