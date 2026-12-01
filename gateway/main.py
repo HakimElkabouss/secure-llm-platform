@@ -4,7 +4,7 @@ import os
 import threading
 import time
 from collections import defaultdict, deque
-from guardrails import redact
+from guardrails import detect_injection, redact
 
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -72,6 +72,9 @@ def healthz():
 @app.post("/v1/chat", response_model=ChatResponse)
 def chat(req: ChatRequest, client_id: str = Depends(verify_api_key)):
     check_rate_limit(client_id)  # M4
+    # M6 : on bloque les tentatives de manipulation du modèle
+    if detect_injection(req.question):
+        raise HTTPException(status_code=400, detail="request blocked by security policy")
     # M5 : on masque les secrets AVANT que la question n'atteigne le modèle
     question, found_in_question = redact(req.question)
 

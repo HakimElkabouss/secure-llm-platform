@@ -77,9 +77,11 @@ suffisante seule. Chaque couche protège si la précédente échoue.
 
 Ce qui reste possible même avec toutes les mesures, à accepter ou à traiter plus tard :
 
-- La détection des *prompt injections* repose d'abord sur des règles simples.
-  Une attaque bien formulée peut passer. → Amélioration prévue : un modèle
-  spécialisé dans la détection.
+- La détection des prompt injections (M6) repose sur des règles par mots-clés
+  (PI-001 à PI-005). Elle bloque les attaques connues, mais une formulation
+  nouvelle (jeu de rôle, autre langue, histoire) peut passer.
+  → Amélioration prévue : un modèle spécialisé dans la détection, en
+  complément des règles, et une campagne de tests d'attaque (red team).
 - Une clé API volée donne accès au service. → Les limites (M4) et les
   journaux (M7) réduisent et révèlent l'abus.
 - Le masquage des secrets ne reconnaît que les formats connus.

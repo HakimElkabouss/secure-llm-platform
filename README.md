@@ -28,7 +28,8 @@ The risks and the controls are described in the [threat model](docs/threat-model
 - [x] API key authentication, fail-closed (M2)
 - [x] Rate limiting and prompt size limit (M4)
 - [x] Secret and personal data redaction (M5)
-- [ ] Prompt injection detection (M6)
+- [x] Prompt injection detection (M6)
+- [x] Unit tests for guardrails (pytest)
 - [ ] Security logs in JSON for a SIEM (M7)
 - [ ] Unit tests
 - [ ] Docker image and Docker Compose
@@ -58,6 +59,14 @@ KEY=$(grep API_KEYS .env | cut -d= -f2)
 curl http://localhost:8080/v1/chat \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"question": "What is Kubernetes?"}'
+```
+
+## Run the tests
+
+```bash
+cd gateway
+pip install -r requirements-dev.txt
+python -m pytest -v
 ```
 
 ## Author
