@@ -30,7 +30,7 @@ The risks and the controls are described in the [threat model](docs/threat-model
 - [x] Secret and personal data redaction (M5)
 - [x] Prompt injection detection (M6)
 - [x] Unit tests for guardrails (pytest)
-- [ ] Security logs in JSON for a SIEM (M7)
+- [x] Security logs in JSON for a SIEM (M7)
 - [ ] Unit tests
 - [ ] Docker image and Docker Compose
 - [ ] CI/CD pipeline with security scans (GitHub Actions)
