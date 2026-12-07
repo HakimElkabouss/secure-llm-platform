@@ -32,30 +32,31 @@ The risks and the controls are described in the [threat model](docs/threat-model
 - [x] Unit tests for guardrails (pytest)
 - [x] Security logs in JSON for a SIEM (M7)
 - [ ] Unit tests
-- [ ] Docker image and Docker Compose
+- [x] Docker image and Docker Compose
+- [x] Network isolation with Docker: Ollama has no exposed port and no Internet access (M1)
 - [ ] CI/CD pipeline with security scans (GitHub Actions)
 - [ ] Kubernetes deployment with network isolation (M1)
 - [ ] Monitoring (Prometheus, Grafana) and detection rules
 
 ## Quick start
 
-Requirements: Docker, Python 3.12, an NVIDIA GPU (optional, CPU works but is slower).
+Requirements: Docker with Docker Compose, an NVIDIA GPU with the NVIDIA Container Toolkit
+(optional: remove the `deploy` block in `docker-compose.yml` to run on CPU).
 
 ```bash
-# 1. Start Ollama (only reachable from this machine)
-docker run -d --name ollama --gpus=all -p 127.0.0.1:11434:11434 \
-  -v ollama-data:/root/.ollama ollama/ollama
-docker exec ollama ollama pull qwen2.5:1.5b
+# 1. Download the model once (Ollama has no Internet access at runtime)
+docker volume create ollama-data
+docker run --rm -v ollama-data:/root/.ollama --entrypoint ollama ollama/ollama:0.40.16 \
+  sh -c "ollama serve & sleep 5 && ollama pull qwen2.5:1.5b"
 
-# 2. Start the gateway
-cd gateway
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-echo "API_KEYS=$(openssl rand -hex 32)" > .env
-uvicorn main:app --port 8080 --env-file .env
+# 2. Create an API key (never committed)
+echo "API_KEYS=$(openssl rand -hex 32)" > gateway/.env
 
-# 3. Ask a question
-KEY=$(grep API_KEYS .env | cut -d= -f2)
+# 3. Start everything
+docker compose up -d --build
+
+# 4. Ask a question
+KEY=$(grep API_KEYS gateway/.env | cut -d= -f2)
 curl http://localhost:8080/v1/chat \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"question": "What is Kubernetes?"}'

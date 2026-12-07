@@ -1,0 +1,44 @@
+services:
+  ollama:
+    image: ollama/ollama:0.40.16
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - backend
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  gateway:
+    build: ./gateway
+    image: secure-llm-gateway:0.1.0
+    env_file: ./gateway/.env
+    environment:
+      OLLAMA_URL: http://ollama:11434
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      - ollama
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
+
+volumes:
+  ollama-data:
+    external: true

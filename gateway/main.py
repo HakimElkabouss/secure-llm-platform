@@ -15,7 +15,7 @@ from guardrails import detect_injection, redact
 from security_log import log_event
 
 # --- Configuration ---------------------------------------------------------
-OLLAMA_URL = "http://localhost:11434"
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 MODEL = "qwen2.5:1.5b"  # M3 : le modèle est choisi par la gateway, jamais par l'utilisateur
 # M2 : les clés autorisées viennent de l'environnement, jamais du code
 API_KEYS = [k.strip() for k in os.getenv("API_KEYS", "").split(",") if k.strip()]
