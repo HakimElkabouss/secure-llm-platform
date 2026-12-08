@@ -1,0 +1,8 @@
+# Configuration de Gitleaks : on garde toutes les règles par défaut,
+# avec une seule exception documentée.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Clé d'exemple officielle de la documentation AWS, utilisée dans les tests (ne donne accès à rien)"
+regexes = ['''AKIAIOSFODNN7EXAMPLE''']
