@@ -45,7 +45,7 @@ jobs:
       - name: Construire l'image
         run: docker build -t secure-llm-gateway:ci gateway
       - name: Scanner l'image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: secure-llm-gateway:ci
           severity: HIGH,CRITICAL
