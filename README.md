@@ -1,4 +1,5 @@
 # Secure LLM Platform
+![CI](https://github.com/HakimElkabouss/secure-llm-platform/actions/workflows/ci.yml/badge.svg)
 
 A self-hosted Large Language Model (LLM), protected by a security gateway.
 Built step by step to practice **DevSecOps**, **AI security** and **Kubernetes**.
@@ -31,10 +32,10 @@ The risks and the controls are described in the [threat model](docs/threat-model
 - [x] Prompt injection detection (M6)
 - [x] Unit tests for guardrails (pytest)
 - [x] Security logs in JSON for a SIEM (M7)
-- [ ] Unit tests
+- [x] Unit tests
 - [x] Docker image and Docker Compose
 - [x] Network isolation with Docker: Ollama has no exposed port and no Internet access (M1)
-- [ ] CI/CD pipeline with security scans (GitHub Actions)
+- [x] CI/CD pipeline with security scans (GitHub Actions)
 - [ ] Kubernetes deployment with network isolation (M1)
 - [ ] Monitoring (Prometheus, Grafana) and detection rules
 
